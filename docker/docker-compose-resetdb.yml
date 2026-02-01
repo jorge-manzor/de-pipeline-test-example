@@ -1,0 +1,37 @@
+# version: "3.7" - obsolete attribute removed
+services:
+  postgres:
+    image: postgres:13-alpine
+    environment:
+      - POSTGRES_USER=airflow
+      - POSTGRES_PASSWORD=airflow
+      - POSTGRES_DB=airflow
+    logging:
+      options:
+        max-size: 10m
+        max-file: "3"
+    volumes:
+      - postgres_db_volume:/var/lib/postgresql/data
+
+  resetdb:
+    image: amazon/mwaa-local:2_10_3
+    depends_on:
+      - postgres
+    environment:
+      - LOAD_EX=n
+      - EXECUTOR=Local
+    logging:
+      options:
+        max-size: 10m
+        max-file: "3"
+    volumes:
+      - "${PWD}/dags:/usr/local/airflow/dags"
+      - "${PWD}/plugins:/usr/local/airflow/plugins"
+      - "${PWD}/requirements:/usr/local/airflow/requirements"
+    ports:
+      - "8080:8080"
+    command: resetdb
+
+volumes:
+  postgres_db_volume:
+    driver: local
