@@ -91,23 +91,6 @@ A comprehensive data engineering platform that ingests, processes, and integrate
 
 ## Technical Architecture
 
-### 0. SnowflakeDWH Connector Enhancements
-**Modern Data Processing**: All pipelines now use the advanced `SnowflakeDWH` connector class with sophisticated merge capabilities.
-
-**Key Improvements**:
-- **Bulk DataFrame Operations**: `merge_dataframe()` for efficient UPSERT operations
-- **Custom Merge Logic**: `execute_custom_merge()` for complex aggregations
-- **Query Integration**: `query_to_pandas()` for seamless data retrieval
-- **Bulk Loading**: `pandas_to_dwh()` for high-performance data ingestion
-- **Automatic Staging**: Built-in temporary table management and cleanup
-- **Transaction Safety**: Proper error handling and rollback capabilities
-
-**Performance Benefits**:
-- Eliminates row-by-row processing in favor of bulk operations
-- Automatic staging table optimization for large datasets
-- Built-in connection pooling and resource management
-- Advanced error handling with proper transaction boundaries
-
 ### 1. Data Warehouse Design (Snowflake)
 **Database**: `DE_TEST_DB.DE_TEST_SCHEMA`
 
@@ -281,8 +264,8 @@ GROUP BY dl.city, w.temp_mean_c, w.precipitation_sum_mm, dc.common_name;
 #### 2. Clone and Setup
 ```bash
 # Clone the repository
-git clone https://github.com/YOUR_USERNAME/london-data-integration-platform.git
-cd london-data-integration-platform
+git clone https://github.com/YOUR_USERNAME/de-pipeline-test-example.git
+cd de-pipeline-test-example
 
 # Set up MWAA local environment
 ./mwaa-local-env start
@@ -402,9 +385,9 @@ docker version
 Notice that only the Docker Client info is displayed, as we have not installed the Docker Engine yet:
 
 ```bash
-username@SUMUP-WNX2LNXGN4 airflow-tribe-latam % docker --version
+username@SUMUP-WNX2LNXGN4 de-pipeline-test-example % docker --version
 Docker version 27.3.1, build ce1223035a
-username@SUMUP-WNX2LNXGN4 airflow-tribe-latam % docker version
+username@SUMUP-WNX2LNXGN4 de-pipeline-test-example % docker version
 Client: Docker Engine - Community
  Version:           27.3.1
  API version:       1.47
@@ -414,7 +397,7 @@ Client: Docker Engine - Community
  OS/Arch:           darwin/arm64
  Context:           default
 Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?
-username@SUMUP-WNX2LNXGN4 airflow-tribe-latam % 
+username@SUMUP-WNX2LNXGN4 de-pipeline-test-example % 
 ```
 
 __4. Installing Colima Core dependencies__
@@ -483,12 +466,10 @@ After that, press `Ctrl + c` and write `:wq!` to write (save) and quit tab
 
 You can follow this table that describes how you should configure the start to replicate distinct environments in AWS:
 
-![/2.8.1/images/aws_code_build.png|50x50"](/2.8.1/images/aws_code_build.png)
-
 If everything is ok, the Colima service must be started successfully:
 
 ```bash
-username@SUMUP-WNX2LNXGN4 airflow-tribe-latam % colima start --edit
+username@SUMUP-WNX2LNXGN4 de-pipeline-test-example % colima start --edit
 INFO[0000] editing in vim                               
 INFO[0464] starting colima                              
 INFO[0464] runtime: docker                              
@@ -503,7 +484,7 @@ INFO[0490] done
 Now you can run `docker version` command one more time to see the results:
 
 ```bash
-username@SUMUP-WNX2LNXGN4 airflow-tribe-latam % docker version     
+username@SUMUP-WNX2LNXGN4 de-pipeline-test-example % docker version     
 Client: Docker Engine - Community
  Version:           27.3.1
  API version:       1.46 (downgraded from 1.47)
@@ -536,7 +517,7 @@ Server: Docker Engine - Community
 Now we have information about the Docker Enginer (server), try to use `docker context ls` to see which context is using the Docker client.
 
 ```bash
-username@SUMUP-WNX2LNXGN4 airflow-tribe-latam % docker context ls
+username@SUMUP-WNX2LNXGN4 de-pipeline-test-example % docker context ls
 NAME       DESCRIPTION                               DOCKER ENDPOINT                                          ERROR
 colima *   colima                                    unix:///Users/username/.colima/default/docker.sock   
 default    Current DOCKER_HOST based configuration   unix:///var/run/docker.sock  
@@ -571,7 +552,7 @@ docker compose version
 You will see the output:
 
 ```bash
-username@SUMUP-WNX2LNXGN4 airflow-tribe-latam % docker compose version 
+username@SUMUP-WNX2LNXGN4 de-pipeline-test-example % docker compose version 
 Docker Compose version v2.30.3
 ```
 
@@ -612,7 +593,7 @@ __4. DAGs and Requirements__
 
 #### DAGs
 
-Changes to code in `2.8.1/dags` will be propagated to the container automatically via a mount volume.
+Changes to code in `dags` will be propagated to the container automatically via a mount volume.
 
 #### Requirements.txt
 
@@ -649,64 +630,4 @@ __5. Troubleshooting__
 
 ```
 scripts/mwaa-local-env reset-db
-```
-
-# Airflow: Credentials Local, Dev & Prod Environments
-
-To test credentials in the test environment, you must load a credentials json, with the example format. To protect the privacy of the credentials, it is necessary to call each one ending them with a _secret, so that when loading them in the Airflow UI, they look like this:
-
-
-![/2.8.1/images/credentials_ui.png|50x50"](/2.8.1/images/credentials_ui.png)
-
-```
-{
-    "payments_gs_credentials_secret": {
-        "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
-        "auth_uri": "https://accounts.google.com/o/oauth2/auth",
-        "client_email": "client_email",
-        "client_id": "client_id",
-        "client_x509_cert_url": "client_x609",
-        "private_key": "private_key",
-        "private_key_id": "private_key_id",
-        "project_id": "project_id",
-        "token_uri": "https://oauth2.googleapis.com/token",
-        "type": "service_account"
-    },
-    "payments_main_credentials_secret": {
-
-        "sftp_name": {
-            "host": "host_id",
-            "password": "password",
-            "port": 22,
-            "user": "username"
-        },
-
-        "slack_channel": {
-            "payops_team_channel": "channel_code_1",
-            "support_payops_channel": "chanel_code_2",
-            "test_channel": "channel_code_3",
-            "token": "token_slack"
-        },
-
-        "snowflake_dbt_payments": {
-            "account": "ui58164.eu-west-1",
-            "host": "ui58164.eu-west-1.snowflakecomputing.com",
-            "user": "PAYOPS_LATAM_DBT",
-            "database": "PAYOPS_LATAM_PROD",
-            "schema": "AIRFLOW_LATAM_PAYOPS",
-            "warehouse": "PAYOPS_LATAM_DBT_WH_PROD",
-            "role": "SNOWFLAKE_PAYOPS_LATAM_DBT",
-            "rsa_key": "rsa_private_key"
-        },
-
-        "aws_s3": {
-            "aws_access_key_id" : "aws_key_id",
-            "aws_secret_access_key" : "aws_secret_access_key"
-        }
-
-    },
-
-    "slack_channel_webhook_url_secret": "webhook_url"
-
-}
 ```
